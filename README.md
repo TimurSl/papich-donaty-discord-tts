@@ -9,7 +9,7 @@ for example in the classic **"Бот Максим"** voice.
 - **Engines and voices**
   | engine | voices | needs |
   |---|---|---|
-  | `polly`: Amazon Polly | **Максим** (Бот Максим), Татьяна, Brian, plus EN/DE/FR/ES/IT/PL/TR/JA voices | nothing: uses the StreamElements proxy; real AWS Polly if AWS credentials are set |
+  | `polly`: Amazon Polly | **Максим** (Бот Максим), Татьяна, Brian, plus EN/DE/FR/ES/IT/PL/TR/JA voices | `STREAMELEMENTS_TOKEN` (free, see below) **or** AWS credentials for real Amazon Polly |
   | `silero`: Silero (local) | aidar, baya, kseniya, xenia, eugene | PyTorch; model downloaded automatically |
   | `piper`: Piper (local) | ru_RU irina / denis / dmitri / ruslan (+ any Piper voice) | voices downloaded automatically |
   | `edge`: Microsoft Edge | Дмитрий, Светлана, and every other Edge voice (hundreds, ~100 languages) | nothing |
@@ -18,7 +18,21 @@ for example in the classic **"Бот Максим"** voice.
   | `yandex`: Yandex SpeechKit | Алёна, Филипп, Эрмил, Джейн, Омаж, Захар… | `YANDEX_API_KEY` |
   | `google`: Google Cloud TTS | ru-RU WaveNet A–E, … | `GOOGLE_TTS_API_KEY` |
 
-  If a voice fails (for example the service is down), the bot falls back to the next working voice.
+  If a voice fails (for example the service is down), the bot falls back to the next working voice
+  and says so in the chat (at most once every 30 minutes).
+
+### Getting the real "Бот Максим"
+
+Максим is Amazon Polly's `Maxim` voice. No other engine has it; without one of
+these the bot uses a fallback voice (Edge «Дмитрий» by default):
+
+- **StreamElements (free):** its speech endpoint answers `401 No API key was found`
+  without a token. Log in at <https://streamelements.com/dashboard/account/channels>,
+  click **Show secrets** and copy the **JWT Token**. Put `STREAMELEMENTS_TOKEN=<jwt>`
+  into the environment file (`environmentFile` in the NixOS module).
+- **Amazon Polly:** `AWS_ACCESS_KEY_ID` / `AWS_SECRET_ACCESS_KEY` (and optionally
+  `AWS_DEFAULT_REGION`) of an IAM user allowed `polly:SynthesizeSpeech`. Used
+  automatically when present.
 - **Settings for each user:** voice, **language**, **speed** (×0.3–×3.0),
   donation sound, a name to say instead of the nickname, and whether to read
   their messages at all. Set them in the `/tts panel` (dropdowns and buttons)

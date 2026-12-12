@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import contextlib
 import logging
+import time
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import TYPE_CHECKING
@@ -17,6 +18,9 @@ if TYPE_CHECKING:
     from .bot import PapichBot
 
 log = logging.getLogger(__name__)
+
+#: how often (seconds) a guild is told in chat that a fallback voice is speaking
+FALLBACK_NOTICE_INTERVAL = 30 * 60
 
 VoiceTarget = discord.VoiceChannel | discord.StageChannel
 
@@ -56,6 +60,7 @@ class GuildPlayer:
         self._skip = asyncio.Event()
         self._worker: asyncio.Task[None] | None = None
         self._connect_lock = asyncio.Lock()
+        self._fallback_noticed = 0.0
 
     # -- public API ---------------------------------------------------
     @property
@@ -196,12 +201,32 @@ class GuildPlayer:
         except Exception as exc:
             log.error("[%s] TTS failed: %s", guild.name, exc)
             return
+        if result.failed:
+            await self._notice_fallback(channel, result)
         try:
             if not vc.is_connected():
                 vc = await self.connect(channel)
             await self._play(vc, result.path, settings.tts_volume, result.playback_speed)
         finally:
             result.path.unlink(missing_ok=True)
+
+    async def _notice_fallback(self, channel: VoiceTarget, result: SynthResult) -> None:
+        """Say in chat that the chosen voice failed, instead of silently swapping it."""
+        now = time.monotonic()
+        if self._fallback_noticed and now - self._fallback_noticed < FALLBACK_NOTICE_INTERVAL:
+            return
+        self._fallback_noticed = now
+        tts = self.bot.tts
+        first = result.failed[0]
+        failed_voice = tts.find_voice(first.split(": ", 1)[0])
+        name = failed_voice.name if failed_voice else first.split(": ", 1)[0]
+        reason = first.split(": ", 1)[1] if ": " in first else first
+        text = (
+            f"⚠️ Голос **{name}** сейчас не работает, читаю голосом "
+            f"**{tts.describe(result.voice)}**.\n-# {reason[:300]}"
+        )
+        with contextlib.suppress(discord.HTTPException, AttributeError):
+            await channel.send(text, silent=True)
 
     async def _play(
         self, vc: discord.VoiceClient, path: Path, volume: int, speed: float = 1.0

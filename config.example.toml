@@ -20,7 +20,7 @@ de = "polly:Hans"
 
 [polly]                          # Максим / Татьяна
 enabled = true
-backend = "auto"                 # auto | aws | streamelements
+backend = "auto"                 # auto | aws | streamelements (needs STREAMELEMENTS_TOKEN)
 region = "eu-central-1"
 
 [silero]                         # local neural model, needs PyTorch

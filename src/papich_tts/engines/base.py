@@ -75,6 +75,9 @@ class SynthResult:
     # Speed that still has to be applied at playback time (ffmpeg atempo);
     # 1.0 when the engine handled the speed natively.
     playback_speed: float = 1.0
+    #: voices tried before ``voice`` that failed ("engine:id: error"); empty when the
+    #: first choice worked, so non-empty means a fallback voice is speaking.
+    failed: tuple[str, ...] = ()
 
 
 class Engine(abc.ABC):

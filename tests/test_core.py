@@ -167,6 +167,17 @@ def test_fallback_when_voice_fails(tmp_path, monkeypatch):
     res = asyncio.run(m.synthesize("тест", ["polly:Maxim"], 1.5, "ru"))
     assert res.voice.key == "edge:ru-RU-DmitryNeural"
     assert res.playback_speed == 1.0
+    assert len(res.failed) == 1 and res.failed[0].startswith("polly:Maxim: ")
+
+
+def test_streamelements_token_normalized():
+    from papich_tts.engines.polly import normalize_token
+
+    assert normalize_token(None) is None
+    assert normalize_token("  ") is None
+    assert normalize_token("eyJ.abc") == "eyJ.abc"
+    assert normalize_token(' "Bearer eyJ.abc" ') == "eyJ.abc"
+    assert normalize_token("STREAMELEMENTS_TOKEN='eyJ.abc'") == "eyJ.abc"
 
 
 @pytest.mark.skipif(shutil.which("ffmpeg") is None, reason="ffmpeg not installed")

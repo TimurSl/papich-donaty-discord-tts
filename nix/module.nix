@@ -53,7 +53,7 @@ in
       description = ''
         Optional environment file for further secrets, for example
         `AWS_ACCESS_KEY_ID`/`AWS_SECRET_ACCESS_KEY` (real Amazon Polly for "Бот Максим"),
-        `STREAMELEMENTS_TOKEN`, `YANDEX_API_KEY`, `YANDEX_FOLDER_ID`, `GOOGLE_TTS_API_KEY`.
+        `STREAMELEMENTS_TOKEN` (StreamElements JWT, needed for Polly voices without AWS), `YANDEX_API_KEY`, `YANDEX_FOLDER_ID`, `GOOGLE_TTS_API_KEY`.
       '';
     };
 

@@ -150,5 +150,9 @@ class TTSManager:
                 log.warning("TTS %s failed: %r", voice.key, exc)
                 errors.append(f"{voice.key}: {exc!r}")
                 continue
-            return SynthResult(path, voice, 1.0 if engine.native_speed else speed)
+            if errors:
+                log.warning("TTS fell back to %s after: %s", voice.key, "; ".join(errors))
+            return SynthResult(
+                path, voice, 1.0 if engine.native_speed else speed, tuple(errors)
+            )
         raise EngineUnavailable("all TTS voices failed: " + ("; ".join(errors) or "no voices"))

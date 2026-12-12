@@ -93,3 +93,30 @@ def test_sound_then_tts(tmp_path, monkeypatch):
     assert len(vc.played) == 3
     assert vc.played[0] >= 79 and 24 <= vc.played[1] <= 27 and 24 <= vc.played[2] <= 27
     assert not tts_file.exists()  # temp speech file removed after playback
+
+
+def test_fallback_notice_once(tmp_path):
+    from unittest.mock import AsyncMock
+
+    cfg = Config(data_dir=tmp_path)
+    cfg.polly.backend = "streamelements"
+    cfg.edge.all_voices = False
+    bot = PapichBot(cfg)
+    channel = MagicMock(spec=discord.VoiceChannel)
+    channel.send = AsyncMock()
+    result = SynthResult(
+        tmp_path / "x.mp3",
+        bot.tts.find_voice("edge:ru-RU-DmitryNeural"),
+        1.0,
+        ("polly:Maxim: RuntimeError('StreamElements TTS: HTTP 401, STREAMELEMENTS_TOKEN is not set')",),
+    )
+
+    async def run():
+        player = bot.player(1)
+        await player._notice_fallback(channel, result)
+        await player._notice_fallback(channel, result)  # rate-limited
+
+    asyncio.run(run())
+    channel.send.assert_called_once()
+    text = channel.send.call_args.args[0]
+    assert "Максим" in text and "Дмитрий" in text and "401" in text
