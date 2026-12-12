@@ -1,0 +1,53 @@
+# Papich TTS — host configuration. Every key is optional.
+# Secrets do NOT go here: use environment variables (or *_FILE variants):
+#   DISCORD_TOKEN, AWS_ACCESS_KEY_ID / AWS_SECRET_ACCESS_KEY, STREAMELEMENTS_TOKEN,
+#   YANDEX_API_KEY, YANDEX_FOLDER_ID, GOOGLE_TTS_API_KEY
+
+# data_dir = "./data"            # database, uploaded sounds, downloaded models
+default_language = "ru"
+default_voice = "polly:Maxim"    # "Бот Максим"
+fallback_voices = ["edge:ru-RU-DmitryNeural", "piper:ru_RU-irina-medium", "gtts:translate", "espeak:m1"]
+preload_models = true            # download Piper/Silero models at startup
+max_queue = 25                   # queued messages per server
+# dev_guild_id = 123456789012345678  # register slash commands only here (instant)
+log_level = "INFO"
+
+[default_voices]                 # default voice per language
+ru = "polly:Maxim"
+uk = "edge:uk-UA-OstapNeural"
+en = "polly:Brian"
+de = "polly:Hans"
+
+[polly]                          # Максим / Татьяна
+enabled = true
+backend = "auto"                 # auto | aws | streamelements
+region = "eu-central-1"
+
+[silero]                         # local neural model, needs PyTorch
+enabled = true
+model = "v4_ru"                  # downloaded from models.silero.ai
+device = "cpu"
+threads = 4
+
+[piper]                          # local neural model, voices downloaded automatically
+enabled = true
+base_url = "https://huggingface.co/rhasspy/piper-voices/resolve/main"
+voices = ["ru_RU-irina-medium", "ru_RU-denis-medium", "ru_RU-dmitri-medium", "ru_RU-ruslan-medium"]
+
+[edge]                           # Microsoft Edge neural voices (free)
+enabled = true
+all_voices = true                # list every voice the service offers
+
+[gtts]                           # Google Translate TTS
+enabled = true
+tld = "com"
+
+[espeak]                         # eSpeak NG (offline, robotic)
+enabled = true
+binary = "espeak-ng"
+
+[yandex]                         # needs YANDEX_API_KEY
+enabled = true
+
+[google]                         # Google Cloud TTS, needs GOOGLE_TTS_API_KEY
+enabled = true

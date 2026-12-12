@@ -1,0 +1,34 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "papich-tts"
+version = "0.1.0"
+description = "Discord bot that reads chat messages aloud like a streamer donation TTS (Бот Максим and friends)"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+dependencies = [
+  "discord.py[voice]>=2.6",
+  "aiohttp>=3.9",
+  "edge-tts>=6.1",
+  "gTTS>=2.5",
+]
+
+[project.optional-dependencies]
+polly = ["boto3>=1.28"]
+piper = ["piper-tts>=1.2"]
+silero = ["torch>=2.0", "numpy"]
+all = ["boto3>=1.28", "piper-tts>=1.2", "torch>=2.0", "numpy"]
+test = ["pytest>=7"]
+
+[project.scripts]
+papich-tts = "papich_tts.__main__:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
