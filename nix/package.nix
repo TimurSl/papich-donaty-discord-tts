@@ -19,13 +19,16 @@ let
     self = python;
     packageOverrides = final: prev: {
       # DAVE (Discord audio/video end-to-end encryption), required for voice by discord.py >= 2.7.
+      # Keep this on 0.1.x: since davey 0.2.0, process_commit()/process_welcome() no longer
+      # install keys (prepare_transition()/execute_transition() must be called), which
+      # discord.py 2.7.1 does not do. With 0.2.x the bot "plays" audio nobody can decrypt.
       davey = final.buildPythonPackage rec {
         pname = "davey";
-        version = "0.2.1";
+        version = "0.1.7";
         pyproject = true;
         src = fetchurl {
           url = "https://files.pythonhosted.org/packages/source/d/davey/davey-${version}.tar.gz";
-          hash = "sha256-MbC/KM7i3wzdN/33QJn7bJqc/OLKFHJjIcqLJXdlqJA=";
+          hash = "sha256-Daxoxrqhy/0QSLh1JtKckYT+t9gXX13CQd80jEMHqMA=";
         };
         # Cargo.lock copied from the sdist: every crate is pinned by its checksum.
         cargoDeps = rustPlatform.importCargoLock { lockFile = ./davey-Cargo.lock; };
